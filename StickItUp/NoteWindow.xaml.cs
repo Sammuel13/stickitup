@@ -1,0 +1,27 @@
+using System.Windows;
+using System.Windows.Input;
+
+namespace StickItUp;
+
+public partial class NoteWindow : Window
+{
+    public NoteWindow()
+    {
+        InitializeComponent();
+    }
+
+    private void Header_MouseLeftButtonDown(
+        object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed)
+        {
+            DragMove();
+        }
+    }
+
+    private void CloseButton_Click(
+        object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+}

@@ -1,0 +1,62 @@
+
+<Window x:Class="StickItUp.NoteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="StickItUp"
+        Width="250"
+        Height="220"
+        MinWidth="180"
+        MinHeight="150"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize">
+
+    <Border Background="#F0DDFB"
+            CornerRadius="12"
+            Padding="12">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="30"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0"
+                  MouseLeftButtonDown="Header_MouseLeftButtonDown">
+
+                <TextBlock Text=""
+                           FontWeight="Bold"
+                           FontSize="14"
+                           VerticalAlignment="Center"
+                           Foreground="#49345B"/>
+
+                <Button Content="×"
+                        Width="25"
+                        Height="25"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        FontSize="18"
+                        Foreground="#49345B"
+                        Cursor="Hand"
+                        Click="CloseButton_Click"/>
+            </Grid>
+
+            <!-- Note content -->
+            <TextBox x:Name="NoteText"
+                     Grid.Row="1"
+                     Text="メモをしましょう..."
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     FontSize="14"
+                     Foreground="#49345B"
+                     Padding="3"/>
+        </Grid>
+    </Border>
+</Window>
