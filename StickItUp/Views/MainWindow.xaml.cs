@@ -50,12 +50,12 @@ public partial class MainWindow : Window
         object? sender,
         NotifyCollectionChangedEventArgs e)
     {
-        if (e.NewItems != null)
+        if (e.NewItems == null)
+            return;
+
+        foreach (NoteViewModel note in e.NewItems)
         {
-            foreach (NoteViewModel note in e.NewItems)
-            {
-                OpenNoteWindow(note);
-            }
+            OpenNoteWindow(note);
         }
     }
 
@@ -76,7 +76,19 @@ public partial class MainWindow : Window
             }
         };
 
-        window.Show();
+        // If the canvas is open, add the new note directly to it.
+        if (_canvasWindow != null)
+        {
+            NoteControl control = window.DetachNoteControl();
+
+            window.Hide();
+
+            _canvasWindow.AddNote(note, control);
+        }
+        else
+        {
+            window.Show();
+        }
     }
 
     // Open fullscreen canvas.
@@ -105,7 +117,7 @@ public partial class MainWindow : Window
         if (canvasNotes.Count == 0)
             return;
 
-        _canvasWindow = new CanvasWindow(canvasNotes);
+        _canvasWindow = new CanvasWindow(_viewModel, canvasNotes);
 
         _canvasWindow.NoteCloseRequested +=
             CanvasWindow_NoteCloseRequested;
@@ -133,6 +145,7 @@ public partial class MainWindow : Window
     }
 
     // Restore individual windows after leaving the canvas.
+    
     private void CanvasWindow_ExitRequested(
         object? sender,
         EventArgs e)
@@ -157,10 +170,19 @@ public partial class MainWindow : Window
             if (!_noteWindows.TryGetValue(note, out var window))
                 continue;
 
+            // Synchronize the original window with the canvas state.
+            window.Left = note.X;
+            window.Top = note.Y;
+            window.Width = note.Width;
+            window.Height = note.Height;
+
             window.RestoreNoteControl();
             window.Show();
         }
+
+        _viewModel.SaveData();
     }
+
 
     private void AddImageButton_Click(
         object sender,

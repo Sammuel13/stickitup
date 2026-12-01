@@ -1,7 +1,9 @@
 
+using System;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StickItUp.Data;
@@ -15,6 +17,11 @@ public partial class MainViewModel : ObservableObject
     private readonly DataService _dataService = new();
     private bool _isLoading;
 
+    private readonly DispatcherTimer _saveTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(500)
+    };
+
     private readonly List<ColorPalette> _observedPalettes = new();
     private readonly List<NoteColor> _observedColors = new();
     private readonly List<NoteViewModel> _observedNotes = new();
@@ -27,6 +34,12 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            SaveData();
+        };
+
         PaletteManager.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(PaletteManager.SelectedColor))
@@ -37,7 +50,7 @@ public partial class MainViewModel : ObservableObject
             if (e.PropertyName == nameof(PaletteManager.SelectedColor) ||
                 e.PropertyName == nameof(PaletteManager.SelectedPalette))
             {
-                SaveData();
+                ScheduleSaveData();
             }
         };
 
@@ -139,10 +152,13 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    // Save immediately when explicitly requested.
     public void SaveData()
     {
         if (_isLoading)
             return;
+
+        _saveTimer.Stop();
 
         var data = new StickItUpData
         {
@@ -188,38 +204,53 @@ public partial class MainViewModel : ObservableObject
         _dataService.Save(data);
     }
 
+    // Delay saving until the user stops making changes.
+    private void ScheduleSaveData()
+    {
+        if (_isLoading)
+            return;
+
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
     private void Palettes_CollectionChanged(
-        object? sender, NotifyCollectionChangedEventArgs e)
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
     {
         RefreshSubscriptions();
-        SaveData();
+        ScheduleSaveData();
     }
 
     private void Notes_CollectionChanged(
-        object? sender, NotifyCollectionChangedEventArgs e)
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
     {
         RefreshSubscriptions();
-        SaveData();
+        ScheduleSaveData();
     }
 
     private void Colors_CollectionChanged(
-        object? sender, NotifyCollectionChangedEventArgs e)
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
     {
         RefreshSubscriptions();
-        SaveData();
+        ScheduleSaveData();
     }
 
     private void Images_CollectionChanged(
-        object? sender, NotifyCollectionChangedEventArgs e)
+        object? sender,
+        NotifyCollectionChangedEventArgs e)
     {
         RefreshSubscriptions();
-        SaveData();
+        ScheduleSaveData();
     }
 
     private void ObservedObject_PropertyChanged(
-        object? sender, PropertyChangedEventArgs e)
+        object? sender,
+        PropertyChangedEventArgs e)
     {
-        SaveData();
+        ScheduleSaveData();
     }
 
     private void RefreshSubscriptions()
