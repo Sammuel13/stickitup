@@ -1,5 +1,9 @@
+
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using StickItUp.Models;
 
@@ -36,6 +40,8 @@ public partial class NoteViewModel : ObservableObject
     [ObservableProperty]
     private bool isEraserMode;
 
+    public ObservableCollection<NoteImageViewModel> Images { get; } = new();
+
     public string ColorHex => Color?.Hex ?? "#F0DDFB";
 
     public Brush BackgroundBrush =>
@@ -53,6 +59,11 @@ public partial class NoteViewModel : ObservableObject
         Width = note.Width;
         Height = note.Height;
         DrawingData = note.DrawingData;
+
+        foreach (var image in note.Images)
+        {
+            Images.Add(new NoteImageViewModel(image));
+        }
     }
 
     partial void OnColorChanged(NoteColor? oldValue, NoteColor? newValue)
@@ -78,5 +89,95 @@ public partial class NoteViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(ColorHex));
         OnPropertyChanged(nameof(BackgroundBrush));
+    }
+}
+
+public partial class NoteImageViewModel : ObservableObject
+{
+    public Guid Id { get; }
+
+    [ObservableProperty]
+    private string imageData = "";
+
+    [ObservableProperty]
+    private double x;
+
+    [ObservableProperty]
+    private double y;
+
+    [ObservableProperty]
+    private double width = 100;
+
+    [ObservableProperty]
+    private double height = 100;
+
+    public ImageSource? ImageSource
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(ImageData))
+                return null;
+
+            try
+            {
+                byte[] bytes = Convert.FromBase64String(ImageData);
+
+                using var stream = new MemoryStream(bytes);
+
+                var bitmap = new BitmapImage();
+
+                bitmap.BeginInit();
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.StreamSource = stream;
+                bitmap.EndInit();
+                bitmap.Freeze();
+
+                return bitmap;
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+            catch (IOException)
+            {
+                return null;
+            }
+            catch (NotSupportedException)
+            {
+                return null;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+    }
+
+    partial void OnImageDataChanged(string value)
+    {
+        OnPropertyChanged(nameof(ImageSource));
+    }
+
+    public NoteImageViewModel(NoteImage image)
+    {
+        Id = image.Id;
+        ImageData = image.ImageData;
+        X = image.X;
+        Y = image.Y;
+        Width = image.Width;
+        Height = image.Height;
+    }
+
+    public NoteImage ToModel()
+    {
+        return new NoteImage
+        {
+            Id = Id,
+            ImageData = ImageData,
+            X = X,
+            Y = Y,
+            Width = Width,
+            Height = Height
+        };
     }
 }

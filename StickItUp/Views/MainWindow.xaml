@@ -4,9 +4,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         Title="{Binding WindowTitle}"
-        Height="750"
+        Height="780"
         Width="900"
-        MinHeight="650"
+        MinHeight="700"
         MinWidth="750"
         WindowStartupLocation="CenterScreen">
 
@@ -14,7 +14,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="190"/>
+            <RowDefinition Height="280"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -24,9 +24,9 @@
                        FontWeight="Bold"
                        VerticalAlignment="Center"/>
 
-            <Button Content="+ 付箋を作成する"
+            <Button Content="+ 付箋を作成"
                     Height="38"
-                    Width="160"
+                    Width="150"
                     DockPanel.Dock="Right"
                     Background="#DCC2F5"
                     BorderThickness="0"
@@ -36,7 +36,7 @@
         <!-- Palette management -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220"/>
+                <ColumnDefinition Width="200"/>
                 <ColumnDefinition Width="15"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
@@ -54,7 +54,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Palettes"
+                    <TextBlock Text="パレット"
                                FontSize="18"
                                FontWeight="SemiBold"
                                Margin="0,0,0,10"/>
@@ -75,12 +75,12 @@
                     </ListBox>
 
                     <StackPanel Grid.Row="2">
-                        <Button Content="+ New Palette"
+                        <Button Content="+ パレットを追加"
                                 Margin="0,8,0,5"
                                 Height="34"
                                 Command="{Binding PaletteManager.CreatePaletteCommand}"/>
 
-                        <Button Content="Delete Palette"
+                        <Button Content="パレットを削除"
                                 Height="34"
                                 Command="{Binding PaletteManager.DeletePaletteCommand}"/>
                     </StackPanel>
@@ -144,11 +144,11 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <!-- Advanced color editor -->
+                    <!-- Color editor -->
                     <StackPanel Grid.Row="2"
                                 Margin="0,12,0,0">
 
-                        <TextBlock Text="Edit selected color"
+                        <TextBlock Text="色の編集"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,8"/>
 
@@ -157,12 +157,7 @@
                                  Height="32"
                                  Padding="6"
                                  Margin="0,0,0,8"
-                                 ToolTip="Color name"/>
-
-                        <TextBlock Text="Advanced"
-                                   FontSize="12"
-                                   Foreground="Gray"
-                                   Margin="0,0,0,4"/>
+                                 ToolTip="色の名前"/>
 
                         <xctk:ColorPicker
                             SelectedColor="{Binding PaletteManager.SelectedColorValue,
@@ -177,13 +172,13 @@
                             Margin="0,0,0,8"/>
 
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="+ Add Color"
+                            <Button Content="+ 色を追加"
                                     Height="34"
                                     Width="120"
                                     Margin="0,0,8,0"
                                     Command="{Binding PaletteManager.AddColorCommand}"/>
 
-                            <Button Content="Remove Color"
+                            <Button Content="色を削除"
                                     Height="34"
                                     Width="120"
                                     Command="{Binding PaletteManager.RemoveColorCommand}"/>
@@ -197,27 +192,27 @@
         <Border Grid.Row="2"
                 Background="#F2EDF7"
                 CornerRadius="8"
-                Padding="12"
+                Padding="14"
                 Margin="0,15,0,0">
 
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="210"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Notes list with scrolling -->
+                <!-- Notes list -->
                 <Grid Grid.Column="0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Notes"
-                               FontSize="16"
+                    <TextBlock Text="付箋一覧"
+                               FontSize="18"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,5"/>
+                               Margin="0,0,0,8"/>
 
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding NoteManager.Notes}"
@@ -229,28 +224,41 @@
 
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal"
-                                            Margin="4">
-                                    <Border Width="14"
-                                            Height="14"
-                                            CornerRadius="3"
-                                            Background="{Binding ColorHex}"
-                                            Margin="0,0,8,0"/>
+                                <Border Background="#FFFFFF"
+                                        CornerRadius="5"
+                                        Padding="8"
+                                        Margin="2">
 
-                                    <TextBlock Text="{Binding Text}"
-                                               TextTrimming="CharacterEllipsis"
-                                               Width="250"/>
-                                </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="16"
+                                                Height="16"
+                                                CornerRadius="4"
+                                                Background="{Binding ColorHex}"
+                                                Margin="0,0,10,0"/>
+
+                                        <TextBlock Text="{Binding Text,
+                                                                  TargetNullValue='新しい付箋'}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Width="250"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Border>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </Grid>
 
-                <!-- Note color assignment -->
+                <!-- Note controls -->
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Note color"
+                    <TextBlock Text="付箋の設定"
+                               FontSize="16"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,8"/>
+                               Margin="0,0,0,10"/>
+
+                    <TextBlock Text="色"
+                               FontSize="12"
+                               Foreground="Gray"
+                               Margin="0,0,0,4"/>
 
                     <ComboBox
                         ItemsSource="{Binding PaletteManager.SelectedPalette.Colors}"
@@ -258,17 +266,23 @@
                         DisplayMemberPath="Name"
                         Height="32"/>
 
-                    <Button Content="Apply Color"
+                    <Button Content="色を適用"
                             Height="34"
-                            Margin="0,10,0,0"
+                            Margin="0,8,0,0"
                             Command="{Binding ApplySelectedColorToNoteCommand}"/>
-                    
-                    <Button Content="Toggle Drawing Mode"
+
+                    <Button Content="描画モード"
                             Command="{Binding ToggleDrawingModeCommand}"
+                            Padding="10,5"
+                            Margin="0,8,0,0"/>
+
+                    <Button Content="消しゴム"
+                            Command="{Binding ToggleEraserModeCommand}"
+                            Margin="0,8,0,0"
                             Padding="10,5"/>
 
-                    <Button Content="Toggle Eraser"
-                            Command="{Binding ToggleEraserModeCommand}"
+                    <Button Content="画像を追加"
+                            Click="AddImageButton_Click"
                             Margin="0,8,0,0"
                             Padding="10,5"/>
                 </StackPanel>

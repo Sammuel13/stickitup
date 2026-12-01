@@ -17,6 +17,7 @@
     <Grid>
 
         <Grid.Resources>
+
             <Style x:Key="InvisibleResizeThumb"
                    TargetType="{x:Type primitives:Thumb}">
                 <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -42,6 +43,7 @@
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
+
         </Grid.Resources>
 
         <!-- Note appearance -->
@@ -73,8 +75,9 @@
                             Click="CloseButton_Click"/>
                 </Grid>
 
-                <!-- Text and drawing area -->
-                <Grid Grid.Row="1">
+                <!-- Text, images and drawing -->
+                <Grid Grid.Row="1"
+                      ClipToBounds="True">
 
                     <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                              AcceptsReturn="True"
@@ -87,10 +90,46 @@
                              Padding="3"
                              Style="{StaticResource NoteTextBoxStyle}"/>
 
+                    <!-- Inserted images -->
+                    <ItemsControl ItemsSource="{Binding Images}"
+                                  IsHitTestVisible="False">
+
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left"
+                                        Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top"
+                                        Value="{Binding Y}"/>
+                                <Setter Property="Width"
+                                        Value="{Binding Width}"/>
+                                <Setter Property="Height"
+                                        Value="{Binding Height}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Image Source="{Binding ImageSource}"
+                                       Stretch="Uniform"
+                                       Width="{Binding Width}"
+                                       Height="{Binding Height}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+
+                    </ItemsControl>
+
+                    <!-- Drawing layer -->
                     <InkCanvas x:Name="NoteInkCanvas"
                                Background="Transparent"
                                IsHitTestVisible="{Binding IsDrawingMode}"
                                EditingMode="None"/>
+
                 </Grid>
             </Grid>
         </Border>

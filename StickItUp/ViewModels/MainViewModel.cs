@@ -18,6 +18,7 @@ public partial class MainViewModel : ObservableObject
     private readonly List<ColorPalette> _observedPalettes = new();
     private readonly List<NoteColor> _observedColors = new();
     private readonly List<NoteViewModel> _observedNotes = new();
+    private readonly List<NoteImageViewModel> _observedImages = new();
 
     public string WindowTitle => "StickItUp";
 
@@ -104,7 +105,17 @@ public partial class MainViewModel : ObservableObject
                     Y = noteData.Y,
                     Width = noteData.Width,
                     Height = noteData.Height,
-                    DrawingData = noteData.DrawingData
+                    DrawingData = noteData.DrawingData,
+
+                    Images = noteData.Images.Select(image => new NoteImage
+                    {
+                        Id = image.Id,
+                        ImageData = image.ImageData,
+                        X = image.X,
+                        Y = image.Y,
+                        Width = image.Width,
+                        Height = image.Height
+                    }).ToList()
                 };
 
                 NoteManager.Notes.Add(new NoteViewModel(note));
@@ -159,7 +170,18 @@ public partial class MainViewModel : ObservableObject
                 Y = n.Y,
                 Width = n.Width,
                 Height = n.Height,
-                DrawingData = n.DrawingData
+                DrawingData = n.DrawingData,
+
+                Images = n.Images.Select(image => new NoteImageData
+                {
+                    Id = image.Id,
+                    ImageData = image.ImageData,
+                    X = image.X,
+                    Y = image.Y,
+                    Width = image.Width,
+                    Height = image.Height
+                }).ToList()
+
             }).ToList()
         };
 
@@ -187,6 +209,13 @@ public partial class MainViewModel : ObservableObject
         SaveData();
     }
 
+    private void Images_CollectionChanged(
+        object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        RefreshSubscriptions();
+        SaveData();
+    }
+
     private void ObservedObject_PropertyChanged(
         object? sender, PropertyChangedEventArgs e)
     {
@@ -205,11 +234,18 @@ public partial class MainViewModel : ObservableObject
             color.PropertyChanged -= ObservedObject_PropertyChanged;
 
         foreach (var note in _observedNotes)
+        {
             note.PropertyChanged -= ObservedObject_PropertyChanged;
+            note.Images.CollectionChanged -= Images_CollectionChanged;
+        }
+
+        foreach (var image in _observedImages)
+            image.PropertyChanged -= ObservedObject_PropertyChanged;
 
         _observedPalettes.Clear();
         _observedColors.Clear();
         _observedNotes.Clear();
+        _observedImages.Clear();
 
         foreach (var palette in PaletteManager.Palettes)
         {
@@ -227,7 +263,14 @@ public partial class MainViewModel : ObservableObject
         foreach (var note in NoteManager.Notes)
         {
             note.PropertyChanged += ObservedObject_PropertyChanged;
+            note.Images.CollectionChanged += Images_CollectionChanged;
             _observedNotes.Add(note);
+
+            foreach (var image in note.Images)
+            {
+                image.PropertyChanged += ObservedObject_PropertyChanged;
+                _observedImages.Add(image);
+            }
         }
     }
 

@@ -47,15 +47,13 @@ public partial class NoteWindow : Window
             }
         }
 
-        // Listen for drawing changes.
+        // Detect both added and removed strokes.
         NoteInkCanvas.Strokes.StrokesChanged += InkCanvas_StrokesChanged;
 
-        // Listen for mode changes.
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
 
         UpdateInkCanvasMode();
 
-        // Restore saved position and size.
         Width = viewModel.Width;
         Height = viewModel.Height;
         Left = viewModel.X;
@@ -63,6 +61,7 @@ public partial class NoteWindow : Window
 
         SizeChanged += NoteWindow_SizeChanged;
         LocationChanged += NoteWindow_LocationChanged;
+        Closing += NoteWindow_Closing;
 
         _initializing = false;
     }
@@ -95,9 +94,15 @@ public partial class NoteWindow : Window
         }
     }
 
+    // Detect additions and removals.
     private void InkCanvas_StrokesChanged(
         object? sender,
         StrokeCollectionChangedEventArgs e)
+    {
+        SaveDrawing();
+    }
+
+    private void SaveDrawing()
     {
         using var stream = new MemoryStream();
 
@@ -105,6 +110,13 @@ public partial class NoteWindow : Window
 
         _viewModel.DrawingData =
             Convert.ToBase64String(stream.ToArray());
+    }
+
+    private void NoteWindow_Closing(
+        object? sender,
+        System.ComponentModel.CancelEventArgs e)
+    {
+        SaveDrawing();
     }
 
     private void Header_MouseLeftButtonDown(

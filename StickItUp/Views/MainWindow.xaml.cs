@@ -1,5 +1,9 @@
-﻿using System.Collections.Specialized;
+﻿
+using System.Collections.Specialized;
+using System.IO;
 using System.Windows;
+using Microsoft.Win32;
+using StickItUp.Models;
 using StickItUp.ViewModels;
 
 namespace StickItUp.Views;
@@ -7,7 +11,7 @@ namespace StickItUp.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
-    
+
     private bool _isClosing;
 
     public MainWindow()
@@ -20,13 +24,11 @@ public partial class MainWindow : Window
         _viewModel.NoteManager.Notes.CollectionChanged +=
             Notes_CollectionChanged;
 
-        // Open notes that were loaded from the saved data.
         foreach (var note in _viewModel.NoteManager.Notes)
         {
             OpenNoteWindow(note);
         }
 
-        // Save one last time when closing the Manager.
         Closing += (_, _) =>
         {
             _isClosing = true;
@@ -59,5 +61,59 @@ public partial class MainWindow : Window
         };
 
         window.Show();
+    }
+
+    private void AddImageButton_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedNote = _viewModel.NoteManager.SelectedNote;
+
+        if (selectedNote == null)
+        {
+            MessageBox.Show(
+                "Selecione uma nota primeiro.",
+                "StickItUp",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information
+            );
+
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "Selecionar imagem",
+            Filter = "Imagens|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|Todos os arquivos|*.*",
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            byte[] imageBytes = File.ReadAllBytes(dialog.FileName);
+
+            var image = new NoteImage
+            {
+                ImageData = Convert.ToBase64String(imageBytes),
+                X = 10 + (selectedNote.Images.Count * 10),
+                Y = 10 + (selectedNote.Images.Count * 10),
+                Width = 120,
+                Height = 120
+            };
+
+            selectedNote.Images.Add(new NoteImageViewModel(image));
+
+            _viewModel.SaveData();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Não foi possível adicionar a imagem.\n\n{ex.Message}",
+                "Erro",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error
+            );
+        }
     }
 }
