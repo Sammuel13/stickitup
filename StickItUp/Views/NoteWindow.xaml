@@ -1,36 +1,31 @@
-
 <Window x:Class="StickItUp.Views.NoteWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="StickItUp"
-        Width="250"
+        Title="StickItUp Note"
+        Width="260"
         Height="220"
         MinWidth="180"
         MinHeight="150"
+        SizeToContent="Manual"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         ResizeMode="CanResize">
 
-    <Border Background="#F0DDFB"
-            CornerRadius="12"
+    <Border Background="{Binding BackgroundBrush}"
+            CornerRadius="8"
             Padding="12">
 
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="30"/>
+                <RowDefinition Height="25"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- Header -->
+            <!-- Drag Area and Close Button -->
             <Grid Grid.Row="0"
-                  MouseLeftButtonDown="Header_MouseLeftButtonDown">
-
-                <TextBlock Text=""
-                           FontWeight="Bold"
-                           FontSize="14"
-                           VerticalAlignment="Center"
-                           Foreground="#49345B"/>
+                  Background="Transparent"
+                  PreviewMouseLeftButtonDown="Header_MouseLeftButtonDown">
 
                 <Button Content="×"
                         Width="25"
@@ -45,10 +40,9 @@
                         Click="CloseButton_Click"/>
             </Grid>
 
-            <!-- Note content -->
-            <TextBox x:Name="NoteText"
-                     Grid.Row="1"
-                     Text="メモをしましょう..."
+            <!-- Note Content -->
+            <TextBox Grid.Row="1"
+                     Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                      AcceptsReturn="True"
                      TextWrapping="Wrap"
                      VerticalScrollBarVisibility="Auto"
