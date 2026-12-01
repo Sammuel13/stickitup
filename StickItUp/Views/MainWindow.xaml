@@ -4,17 +4,249 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         Title="{Binding WindowTitle}"
-        Height="780"
-        Width="900"
+        Height="850"
+        Width="950"
         MinHeight="700"
-        MinWidth="750"
+        MinWidth="780"
         WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+
+        <!-- Standard button -->
+        <Style x:Key="ActionButton" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,5,0,0"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Background" Value="#DCC2F5"/>
+            <Setter Property="Foreground" Value="#49345B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#CDA9ED"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#B98BDC"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Mode buttons -->
+        <Style x:Key="ModeButton" TargetType="Button"
+               BasedOn="{StaticResource ActionButton}">
+            <Setter Property="Background" Value="#EEE8F5"/>
+        </Style>
+
+        <Style x:Key="TextModeButton" TargetType="Button"
+               BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NoteManager.SelectedNote.IsDrawingMode}"
+                             Value="False">
+                    <Setter Property="Background" Value="#DCC2F5"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DrawingModeButton" TargetType="Button"
+               BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsDrawingMode}"
+                                   Value="True"/>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsEraserMode}"
+                                   Value="False"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#DCC2F5"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="EraserModeButton" TargetType="Button"
+               BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsDrawingMode}"
+                                   Value="True"/>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsEraserMode}"
+                                   Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#DCC2F5"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Standard ComboBox -->
+        <Style x:Key="StandardComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Background" Value="#EEE8F5"/>
+            <Setter Property="Foreground" Value="#49345B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextSearch.TextPath" Value="Name"/>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Name}"
+                                   Foreground="#49345B"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="ComboBorder"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="6"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="30"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Selected color name -->
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SelectedItem.Name,
+                                               RelativeSource={RelativeSource TemplatedParent}}"
+                                           Margin="8,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <Path Grid.Column="1"
+                                      Data="M 0 0 L 5 5 L 10 0"
+                                      Stroke="#49345B"
+                                      StrokeThickness="1.5"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="#F7F4FA"
+                                        CornerRadius="6"
+                                        Padding="4"
+                                        MinWidth="{Binding ActualWidth,
+                                            RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ScrollViewer MaxHeight="220">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ComboBorder"
+                                        Property="Background"
+                                        Value="#E4D5F2"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ComboBorder"
+                                        Property="Opacity"
+                                        Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Padding" Value="8,6"/>
+                        <Setter Property="Foreground" Value="#49345B"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemBorder"
+                                            Background="Transparent"
+                                            CornerRadius="4"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemBorder"
+                                                    Property="Background"
+                                                    Value="#E6D6F4"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemBorder"
+                                                    Property="Background"
+                                                    Value="#DCC2F5"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Standard TextBox -->
+        <Style x:Key="StandardTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Background" Value="#EEE8F5"/>
+            <Setter Property="Foreground" Value="#49345B"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="280"/>
+            <RowDefinition Height="220"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
@@ -25,181 +257,25 @@
                        VerticalAlignment="Center"/>
 
             <Button Content="+ 付箋を作成"
-                    Height="38"
                     Width="150"
+                    Height="38"
                     DockPanel.Dock="Right"
-                    Background="#DCC2F5"
-                    BorderThickness="0"
+                    Style="{StaticResource ActionButton}"
+                    Margin="0"
                     Command="{Binding NoteManager.CreateNoteCommand}"/>
         </DockPanel>
 
-        <!-- Palette management -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="200"/>
-                <ColumnDefinition Width="15"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Palette list -->
-            <Border Grid.Column="0"
-                    Background="#F7F4FA"
-                    CornerRadius="8"
-                    Padding="12">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Text="パレット"
-                               FontSize="18"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,10"/>
-
-                    <ListBox Grid.Row="1"
-                             ItemsSource="{Binding PaletteManager.Palettes}"
-                             SelectedItem="{Binding PaletteManager.SelectedPalette}"
-                             BorderThickness="0"
-                             Background="Transparent">
-
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding Name}"
-                                           Padding="8"
-                                           FontSize="14"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-
-                    <StackPanel Grid.Row="2">
-                        <Button Content="+ パレットを追加"
-                                Margin="0,8,0,5"
-                                Height="34"
-                                Command="{Binding PaletteManager.CreatePaletteCommand}"/>
-
-                        <Button Content="パレットを削除"
-                                Height="34"
-                                Command="{Binding PaletteManager.DeletePaletteCommand}"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- Selected palette -->
-            <Border Grid.Column="2"
-                    Background="#F7F4FA"
-                    CornerRadius="8"
-                    Padding="15">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBox Text="{Binding PaletteManager.SelectedPalette.Name,
-                                             UpdateSourceTrigger=PropertyChanged}"
-                             FontSize="18"
-                             FontWeight="SemiBold"
-                             BorderThickness="0"
-                             Background="Transparent"
-                             Padding="5"
-                             Margin="0,0,0,10"/>
-
-                    <ListBox Grid.Row="1"
-                             ItemsSource="{Binding PaletteManager.SelectedPalette.Colors}"
-                             SelectedItem="{Binding PaletteManager.SelectedColor}"
-                             BorderThickness="0"
-                             Background="Transparent">
-
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="White"
-                                        CornerRadius="6"
-                                        Padding="8"
-                                        Margin="0,3">
-
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="28"
-                                                Height="28"
-                                                CornerRadius="5"
-                                                Background="{Binding Hex}"
-                                                BorderBrush="#DDDDDD"
-                                                BorderThickness="1"/>
-
-                                        <StackPanel Margin="10,0,0,0"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontWeight="SemiBold"/>
-                                            <TextBlock Text="{Binding Hex}"
-                                                       FontSize="11"
-                                                       Foreground="Gray"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-
-                    <!-- Color editor -->
-                    <StackPanel Grid.Row="2"
-                                Margin="0,12,0,0">
-
-                        <TextBlock Text="色の編集"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,8"/>
-
-                        <TextBox Text="{Binding PaletteManager.SelectedColor.Name,
-                                                 UpdateSourceTrigger=PropertyChanged}"
-                                 Height="32"
-                                 Padding="6"
-                                 Margin="0,0,0,8"
-                                 ToolTip="色の名前"/>
-
-                        <xctk:ColorPicker
-                            SelectedColor="{Binding PaletteManager.SelectedColorValue,
-                                                     Mode=TwoWay}"
-                            ColorMode="ColorCanvas"
-                            ShowAvailableColors="False"
-                            ShowStandardColors="False"
-                            ShowRecentColors="False"
-                            ShowTabHeaders="False"
-                            DisplayColorAndName="True"
-                            Height="35"
-                            Margin="0,0,0,8"/>
-
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="+ 色を追加"
-                                    Height="34"
-                                    Width="120"
-                                    Margin="0,0,8,0"
-                                    Command="{Binding PaletteManager.AddColorCommand}"/>
-
-                            <Button Content="色を削除"
-                                    Height="34"
-                                    Width="120"
-                                    Command="{Binding PaletteManager.RemoveColorCommand}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </Grid>
-
-        <!-- Note management -->
-        <Border Grid.Row="2"
+        <!-- Notes area -->
+        <Border Grid.Row="1"
                 Background="#F2EDF7"
-                CornerRadius="8"
-                Padding="14"
-                Margin="0,15,0,0">
+                CornerRadius="10"
+                Padding="15">
 
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="15"/>
-                    <ColumnDefinition Width="210"/>
+                    <ColumnDefinition Width="205"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- Notes list -->
@@ -212,7 +288,7 @@
                     <TextBlock Text="付箋一覧"
                                FontSize="18"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,8"/>
+                               Margin="0,0,0,10"/>
 
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding NoteManager.Notes}"
@@ -224,14 +300,14 @@
 
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#FFFFFF"
-                                        CornerRadius="5"
-                                        Padding="8"
-                                        Margin="2">
+                                <Border Background="White"
+                                        CornerRadius="6"
+                                        Padding="10"
+                                        Margin="3">
 
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="16"
-                                                Height="16"
+                                        <Border Width="17"
+                                                Height="17"
                                                 CornerRadius="4"
                                                 Background="{Binding ColorHex}"
                                                 Margin="0,0,10,0"/>
@@ -239,7 +315,7 @@
                                         <TextBlock Text="{Binding Text,
                                                                   TargetNullValue='新しい付箋'}"
                                                    TextTrimming="CharacterEllipsis"
-                                                   Width="250"
+                                                   Width="300"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
@@ -248,44 +324,240 @@
                     </ListBox>
                 </Grid>
 
-                <!-- Note controls -->
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="付箋の設定"
+                <!-- Settings panel -->
+                <Border Grid.Column="2"
+                        Background="#F7F4FA"
+                        CornerRadius="8"
+                        Padding="12">
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+
+                        <StackPanel>
+                            <TextBlock Text="付箋の設定"
+                                       FontSize="17"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,12"/>
+
+                            <TextBlock Text="色"
+                                       FontSize="12"
+                                       Foreground="Gray"
+                                       Margin="0,0,0,4"/>
+
+                            <ComboBox
+                                Style="{StaticResource StandardComboBox}"
+                                ItemsSource="{Binding PaletteManager.SelectedPalette.Colors}"
+                                SelectedItem="{Binding PaletteManager.SelectedColor}"
+                                DisplayMemberPath="Name"/>
+
+                            <Button Content="色を適用"
+                                    Style="{StaticResource ActionButton}"
+                                    Command="{Binding ApplySelectedColorToNoteCommand}"/>
+
+                            <Separator Margin="0,14,0,10"
+                                       Background="#DDD4E6"/>
+
+                            <TextBlock Text="編集モード"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,5"/>
+
+                            <Button Content="テキスト"
+                                    Style="{StaticResource TextModeButton}"
+                                    Command="{Binding SelectTextModeCommand}"/>
+
+                            <Button Content="描画"
+                                    Style="{StaticResource DrawingModeButton}"
+                                    Command="{Binding SelectDrawingModeCommand}"/>
+
+                            <Button Content="消しゴム"
+                                    Style="{StaticResource EraserModeButton}"
+                                    Command="{Binding SelectEraserModeCommand}"/>
+
+                            <Separator Margin="0,14,0,10"
+                                       Background="#DDD4E6"/>
+
+                            <TextBlock Text="画像"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"/>
+
+                            <Button Content="画像を追加"
+                                    Style="{StaticResource ActionButton}"
+                                    Click="AddImageButton_Click"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Palette management -->
+        <Border Grid.Row="2"
+                Background="#F7F4FA"
+                CornerRadius="10"
+                Padding="12"
+                Margin="0,15,0,0">
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="155"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Palette list -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="パレット"
                                FontSize="16"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,10"/>
+                               Margin="0,0,0,6"/>
 
-                    <TextBlock Text="色"
-                               FontSize="12"
-                               Foreground="Gray"
-                               Margin="0,0,0,4"/>
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding PaletteManager.Palettes}"
+                             SelectedItem="{Binding PaletteManager.SelectedPalette}"
+                             BorderThickness="0"
+                             Background="Transparent">
 
-                    <ComboBox
-                        ItemsSource="{Binding PaletteManager.SelectedPalette.Colors}"
-                        SelectedItem="{Binding PaletteManager.SelectedColor}"
-                        DisplayMemberPath="Name"
-                        Height="32"/>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}"
+                                           Padding="5"
+                                           FontSize="13"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                    <Button Content="色を適用"
-                            Height="34"
-                            Margin="0,8,0,0"
-                            Command="{Binding ApplySelectedColorToNoteCommand}"/>
+                    <StackPanel Grid.Row="2">
+                        <Button Content="+ 追加"
+                                Style="{StaticResource ActionButton}"
+                                Height="30"
+                                Command="{Binding PaletteManager.CreatePaletteCommand}"/>
 
-                    <Button Content="描画モード"
-                            Command="{Binding ToggleDrawingModeCommand}"
-                            Padding="10,5"
-                            Margin="0,8,0,0"/>
+                        <Button Content="削除"
+                                Style="{StaticResource ActionButton}"
+                                Height="30"
+                                Command="{Binding PaletteManager.DeletePaletteCommand}"/>
+                    </StackPanel>
+                </Grid>
 
-                    <Button Content="消しゴム"
-                            Command="{Binding ToggleEraserModeCommand}"
-                            Margin="0,8,0,0"
-                            Padding="10,5"/>
+                <!-- Selected palette and colors -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <Button Content="画像を追加"
-                            Click="AddImageButton_Click"
-                            Margin="0,8,0,0"
-                            Padding="10,5"/>
-                </StackPanel>
+                    <TextBox Text="{Binding PaletteManager.SelectedPalette.Name,
+                                             UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource StandardTextBox}"
+                             Height="38"
+                             FontSize="15"
+                             FontWeight="SemiBold"
+                             Margin="0,0,0,5"/>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding PaletteManager.SelectedPalette.Colors}"
+                             SelectedItem="{Binding PaletteManager.SelectedColor}"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White"
+                                        CornerRadius="6"
+                                        Padding="6"
+                                        Margin="3"
+                                        Width="125">
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="23"
+                                                Height="23"
+                                                CornerRadius="4"
+                                                Background="{Binding Hex}"
+                                                BorderBrush="#DDDDDD"
+                                                BorderThickness="1"/>
+
+                                        <StackPanel Margin="7,0,0,0"
+                                                    VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Hex}"
+                                                       FontSize="10"
+                                                       Foreground="Gray"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Color editor -->
+                    <Grid Grid.Row="2" Margin="0,7,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="150"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding PaletteManager.SelectedColor.Name,
+                                                UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource StandardTextBox}"
+                                 Height="36"
+                                 Margin="0,0,6,0"
+                                 ToolTip="色の名前"/>
+
+                        <Border Grid.Column="1"
+                                Background="#EEE8F5"
+                                CornerRadius="6"
+                                Margin="0,0,6,0"
+                                ClipToBounds="True">
+                            <xctk:ColorPicker
+                                SelectedColor="{Binding PaletteManager.SelectedColorValue,
+                                                         Mode=TwoWay}"
+                                ColorMode="ColorCanvas"
+                                ShowAvailableColors="False"
+                                ShowStandardColors="False"
+                                ShowRecentColors="False"
+                                ShowTabHeaders="False"
+                                DisplayColorAndName="False"
+                                Height="36"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Right">
+
+                            <Button Content="+ 色を追加"
+                                    Style="{StaticResource ActionButton}"
+                                    Width="95"
+                                    Height="32"
+                                    Margin="0,0,6,0"
+                                    Command="{Binding PaletteManager.AddColorCommand}"/>
+
+                            <Button Content="色を削除"
+                                    Style="{StaticResource ActionButton}"
+                                    Width="85"
+                                    Height="32"
+                                    Margin="0"
+                                    Command="{Binding PaletteManager.RemoveColorCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

@@ -107,7 +107,7 @@ public partial class MainViewModel : ObservableObject
                     Height = noteData.Height,
                     DrawingData = noteData.DrawingData,
 
-                    Images = noteData.Images.Select(image => new NoteImage
+                    Images = (noteData.Images ?? new()).Select(image => new NoteImage
                     {
                         Id = image.Id,
                         ImageData = image.ImageData,
@@ -286,28 +286,32 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ToggleDrawingMode()
+    private void SelectTextMode()
     {
         if (NoteManager.SelectedNote == null)
             return;
 
-        var note = NoteManager.SelectedNote;
-
-        note.IsDrawingMode = !note.IsDrawingMode;
-
-        if (!note.IsDrawingMode)
-            note.IsEraserMode = false;
+        NoteManager.SelectedNote.IsDrawingMode = false;
+        NoteManager.SelectedNote.IsEraserMode = false;
     }
 
     [RelayCommand]
-    private void ToggleEraserMode()
+    private void SelectDrawingMode()
     {
         if (NoteManager.SelectedNote == null)
             return;
 
-        var note = NoteManager.SelectedNote;
+        NoteManager.SelectedNote.IsEraserMode = false;
+        NoteManager.SelectedNote.IsDrawingMode = true;
+    }
 
-        note.IsEraserMode = !note.IsEraserMode;
-        note.IsDrawingMode = true;
+    [RelayCommand]
+    private void SelectEraserMode()
+    {
+        if (NoteManager.SelectedNote == null)
+            return;
+
+        NoteManager.SelectedNote.IsDrawingMode = true;
+        NoteManager.SelectedNote.IsEraserMode = true;
     }
 }
