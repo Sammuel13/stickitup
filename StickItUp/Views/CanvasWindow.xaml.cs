@@ -19,6 +19,7 @@ public partial class CanvasWindow : Window
     private double _startY;
 
     public event EventHandler? ExitRequested;
+    public event EventHandler<NoteViewModel>? NoteCloseRequested;
 
     public CanvasWindow(
         IEnumerable<(NoteViewModel ViewModel, NoteControl Control)> notes)
@@ -94,10 +95,14 @@ public partial class CanvasWindow : Window
         Canvas.SetLeft(_draggingControl, newX);
         Canvas.SetTop(_draggingControl, newY);
 
-        var viewModel = (NoteViewModel)_draggingControl.DataContext;
+        var note = _notes.Find(
+            item => item.Control == _draggingControl);
 
-        viewModel.X = newX;
-        viewModel.Y = newY;
+        if (note.ViewModel != null)
+        {
+            note.ViewModel.X = newX;
+            note.ViewModel.Y = newY;
+        }
     }
 
     private void NotesCanvas_PreviewMouseLeftButtonUp(
@@ -126,9 +131,21 @@ public partial class CanvasWindow : Window
         if (sender is not NoteControl control)
             return;
 
-        NotesCanvas.Children.Remove(control);
+        var note = _notes.Find(
+            item => item.Control == control);
 
-        _notes.RemoveAll(note => note.Control == control);
+        if (note.ViewModel == null)
+            return;
+
+        control.SaveDrawing();
+
+        control.HeaderDragRequested -= NoteControl_HeaderDragRequested;
+        control.CloseRequested -= NoteControl_CloseRequested;
+
+        NotesCanvas.Children.Remove(control);
+        _notes.Remove(note);
+
+        NoteCloseRequested?.Invoke(this, note.ViewModel);
     }
 
     private void ExitButton_Click(
@@ -158,6 +175,8 @@ public partial class CanvasWindow : Window
 
         foreach (var note in _notes)
         {
+            note.Control.SaveDrawing();
+
             note.Control.HeaderDragRequested -=
                 NoteControl_HeaderDragRequested;
 

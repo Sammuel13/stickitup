@@ -20,17 +20,11 @@ public partial class NoteWindow : Window
         InitializeComponent();
 
         _viewModel = viewModel;
-
-        // Create the NoteControl with its ViewModel.
         _noteControl = new NoteControl(viewModel);
 
         NoteContentHost.Content = _noteControl;
 
-        _noteControl.HeaderDragRequested +=
-            NoteContent_HeaderDragRequested;
-
-        _noteControl.CloseRequested +=
-            NoteContent_CloseRequested;
+        SubscribeNoteControlEvents();
 
         Width = viewModel.Width;
         Height = viewModel.Height;
@@ -44,7 +38,42 @@ public partial class NoteWindow : Window
         _initializing = false;
     }
 
-    // Header movement
+    public NoteControl DetachNoteControl()
+    {
+        _noteControl.SaveDrawing();
+
+        UnsubscribeNoteControlEvents();
+
+        NoteContentHost.Content = null;
+
+        return _noteControl;
+    }
+
+    public void RestoreNoteControl()
+    {
+        NoteContentHost.Content = _noteControl;
+
+        SubscribeNoteControlEvents();
+    }
+
+    private void SubscribeNoteControlEvents()
+    {
+        _noteControl.HeaderDragRequested +=
+            NoteContent_HeaderDragRequested;
+
+        _noteControl.CloseRequested +=
+            NoteContent_CloseRequested;
+    }
+
+    private void UnsubscribeNoteControlEvents()
+    {
+        _noteControl.HeaderDragRequested -=
+            NoteContent_HeaderDragRequested;
+
+        _noteControl.CloseRequested -=
+            NoteContent_CloseRequested;
+    }
+
     private void NoteContent_HeaderDragRequested(
         object? sender,
         MouseButtonEventArgs e)
@@ -62,7 +91,6 @@ public partial class NoteWindow : Window
         }
     }
 
-    // Close note
     private void NoteContent_CloseRequested(
         object? sender,
         RoutedEventArgs e)
@@ -70,7 +98,6 @@ public partial class NoteWindow : Window
         Close();
     }
 
-    // Save drawing before closing
     private void NoteWindow_Closing(
         object? sender,
         CancelEventArgs e)
@@ -78,7 +105,6 @@ public partial class NoteWindow : Window
         _noteControl.SaveDrawing();
     }
 
-    // Note window resizing
     private void ResizeThumb_DragDelta(
         object sender,
         DragDeltaEventArgs e)

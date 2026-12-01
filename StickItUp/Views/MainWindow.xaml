@@ -270,6 +270,15 @@
                        FontWeight="Bold"
                        VerticalAlignment="Center"/>
 
+            
+            <Button Content="フルスクリーン"
+                    Width="130"
+                    Height="38"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource ActionButton}"
+                    Margin="0,0,10,0"
+                    Click="FullscreenButton_Click"/>
+
             <Button Content="+ 付箋を作成"
                     Width="150"
                     Height="38"
