@@ -14,293 +14,94 @@
         Background="Transparent"
         ResizeMode="NoResize">
 
+    <Window.Resources>
+        <Style x:Key="InvisibleResizeThumb"
+               TargetType="{x:Type primitives:Thumb}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type primitives:Thumb}">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderThickness="0"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Grid>
-        <Grid.Resources>
-
-            <Style x:Key="InvisibleResizeThumb"
-                   TargetType="{x:Type primitives:Thumb}">
-                <Setter Property="OverridesDefaultStyle" Value="True"/>
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="{x:Type primitives:Thumb}">
-                            <Border Background="{TemplateBinding Background}"
-                                    BorderThickness="0"/>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-            </Style>
-
-            <!-- Text editing only in text mode -->
-            <Style x:Key="NoteTextBoxStyle"
-                   TargetType="TextBox">
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsDrawingMode}"
-                                 Value="True">
-                        <Setter Property="IsHitTestVisible" Value="False"/>
-                        <Setter Property="Focusable" Value="False"/>
-                    </DataTrigger>
-
-                    <DataTrigger Binding="{Binding IsImageMode}"
-                                 Value="True">
-                        <Setter Property="IsHitTestVisible" Value="False"/>
-                        <Setter Property="Focusable" Value="False"/>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <!-- Image delete button -->
-            <Style x:Key="ImageDeleteButton"
-                   TargetType="Button">
-                <Setter Property="Width" Value="22"/>
-                <Setter Property="Height" Value="22"/>
-                <Setter Property="Content" Value="×"/>
-                <Setter Property="FontSize" Value="16"/>
-                <Setter Property="FontWeight" Value="Bold"/>
-                <Setter Property="Foreground" Value="White"/>
-                <Setter Property="Background" Value="#D86C7A"/>
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Cursor" Value="Hand"/>
-                <Setter Property="Visibility" Value="Collapsed"/>
-                <Setter Property="Focusable" Value="False"/>
-                <Setter Property="Panel.ZIndex" Value="10"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}"
-                                    CornerRadius="11">
-                                <ContentPresenter
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsSelected}"
-                                 Value="True">
-                        <Setter Property="Visibility" Value="Visible"/>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-            <!-- Image resize handle -->
-            <Style x:Key="ImageResizeThumb"
-                   TargetType="{x:Type primitives:Thumb}">
-                <Setter Property="Width" Value="14"/>
-                <Setter Property="Height" Value="14"/>
-                <Setter Property="HorizontalAlignment" Value="Right"/>
-                <Setter Property="VerticalAlignment" Value="Bottom"/>
-                <Setter Property="Cursor" Value="SizeNWSE"/>
-                <Setter Property="Background" Value="#A66BD6"/>
-                <Setter Property="Visibility" Value="Collapsed"/>
-                <Setter Property="Panel.ZIndex" Value="10"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="{x:Type primitives:Thumb}">
-                            <Border Background="{TemplateBinding Background}"
-                                    BorderBrush="White"
-                                    BorderThickness="1"
-                                    CornerRadius="2"/>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-                <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsSelected}"
-                                 Value="True">
-                        <Setter Property="Visibility" Value="Visible"/>
-                    </DataTrigger>
-                </Style.Triggers>
-            </Style>
-
-        </Grid.Resources>
-
-        <Border Background="{Binding BackgroundBrush}"
-                CornerRadius="8"
-                Padding="12">
-
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="25"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- Header -->
-                <Grid Grid.Row="0"
-                      Background="Transparent"
-                      PreviewMouseLeftButtonDown="Header_MouseLeftButtonDown">
-
-                    <Button Content="×"
-                            Width="25"
-                            Height="25"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            FontSize="18"
-                            Foreground="#49345B"
-                            Cursor="Hand"
-                            Click="CloseButton_Click"/>
-                </Grid>
-
-                <!-- Note content -->
-                <Grid Grid.Row="1"
-                      ClipToBounds="True">
-
-                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
-                             AcceptsReturn="True"
-                             TextWrapping="Wrap"
-                             VerticalScrollBarVisibility="Auto"
-                             Background="Transparent"
-                             BorderThickness="0"
-                             FontSize="14"
-                             Foreground="#49345B"
-                             Padding="3"
-                             Style="{StaticResource NoteTextBoxStyle}"/>
-
-                    <!-- Images: interactive only in image mode -->
-                    <ItemsControl ItemsSource="{Binding Images}"
-                                  IsHitTestVisible="{Binding IsImageMode}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <Canvas/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-
-                        <ItemsControl.ItemContainerStyle>
-                            <Style TargetType="ContentPresenter">
-                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                <Setter Property="Width" Value="{Binding Width}"/>
-                                <Setter Property="Height" Value="{Binding Height}"/>
-                            </Style>
-                        </ItemsControl.ItemContainerStyle>
-
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Grid Width="{Binding Width}"
-                                      Height="{Binding Height}"
-                                      Background="Transparent"
-                                      PreviewMouseLeftButtonDown="Image_PreviewMouseLeftButtonDown"
-                                      PreviewMouseMove="Image_PreviewMouseMove"
-                                      PreviewMouseLeftButtonUp="Image_PreviewMouseLeftButtonUp">
-
-                                    <Image Source="{Binding ImageSource}"
-                                           Stretch="Uniform"
-                                           IsHitTestVisible="False"/>
-
-                                    <!-- Selection border -->
-                                    <Border BorderThickness="2"
-                                            IsHitTestVisible="False">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="BorderBrush"
-                                                        Value="Transparent"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsSelected}"
-                                                                 Value="True">
-                                                        <Setter Property="BorderBrush"
-                                                                Value="#A66BD6"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                    </Border>
-
-                                    <!-- Delete button -->
-                                    <Button Style="{StaticResource ImageDeleteButton}"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Top"
-                                            Margin="0,-7,-7,0"
-                                            Click="DeleteImageButton_Click"/>
-
-                                    <!-- Resize handle -->
-                                    <primitives:Thumb
-                                        Style="{StaticResource ImageResizeThumb}"
-                                        DragDelta="ImageResizeThumb_DragDelta"/>
-
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <!-- Drawing layer -->
-                    <InkCanvas x:Name="NoteInkCanvas"
-                               Background="Transparent"
-                               IsHitTestVisible="{Binding IsDrawingMode}"
-                               EditingMode="None"/>
-                </Grid>
-            </Grid>
-        </Border>
+        <!-- Note content -->
+        <ContentControl x:Name="NoteContentHost"/>
 
         <!-- Invisible resize areas -->
         <primitives:Thumb Height="6"
-                         HorizontalAlignment="Stretch"
-                         VerticalAlignment="Top"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNS"
-                         Tag="Top"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Top"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNS"
+                          Tag="Top"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Height="6"
-                         HorizontalAlignment="Stretch"
-                         VerticalAlignment="Bottom"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNS"
-                         Tag="Bottom"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          HorizontalAlignment="Stretch"
+                          VerticalAlignment="Bottom"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNS"
+                          Tag="Bottom"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="6"
-                         HorizontalAlignment="Left"
-                         VerticalAlignment="Stretch"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeWE"
-                         Tag="Left"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Stretch"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeWE"
+                          Tag="Left"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="6"
-                         HorizontalAlignment="Right"
-                         VerticalAlignment="Stretch"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeWE"
-                         Tag="Right"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Stretch"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeWE"
+                          Tag="Right"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="12"
-                         Height="12"
-                         HorizontalAlignment="Left"
-                         VerticalAlignment="Top"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNWSE"
-                         Tag="TopLeft"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          Height="12"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Top"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNWSE"
+                          Tag="TopLeft"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="12"
-                         Height="12"
-                         HorizontalAlignment="Right"
-                         VerticalAlignment="Top"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNESW"
-                         Tag="TopRight"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          Height="12"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNESW"
+                          Tag="TopRight"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="12"
-                         Height="12"
-                         HorizontalAlignment="Left"
-                         VerticalAlignment="Bottom"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNESW"
-                         Tag="BottomLeft"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          Height="12"
+                          HorizontalAlignment="Left"
+                          VerticalAlignment="Bottom"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNESW"
+                          Tag="BottomLeft"
+                          DragDelta="ResizeThumb_DragDelta"/>
 
         <primitives:Thumb Width="12"
-                         Height="12"
-                         HorizontalAlignment="Right"
-                         VerticalAlignment="Bottom"
-                         Style="{StaticResource InvisibleResizeThumb}"
-                         Cursor="SizeNWSE"
-                         Tag="BottomRight"
-                         DragDelta="ResizeThumb_DragDelta"/>
+                          Height="12"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Bottom"
+                          Style="{StaticResource InvisibleResizeThumb}"
+                          Cursor="SizeNWSE"
+                          Tag="BottomRight"
+                          DragDelta="ResizeThumb_DragDelta"/>
     </Grid>
 </Window>
