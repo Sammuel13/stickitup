@@ -8,4 +8,6 @@ public partial class MainViewModel : ObservableObject
     public string WindowTitle => "StickItUp";
 
     public NoteManager NoteManager { get; } = new();
+
+    public PaletteManager PaletteManager { get; } = new();
 }

@@ -1,10 +1,14 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace StickItUp.Models;
 
-public class ColorPalette
+public partial class ColorPalette : ObservableObject
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Name { get; set; } = "New Palette";
+    [ObservableProperty]
+    private string name = "New Palette";
 
-    public List<NoteColor> Colors { get; set; } = new();
+    public ObservableCollection<NoteColor> Colors { get; set; } = new();
 }

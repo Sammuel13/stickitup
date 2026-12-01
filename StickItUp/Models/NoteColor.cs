@@ -1,8 +1,14 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace StickItUp.Models;
 
-public class NoteColor
+public partial class NoteColor : ObservableObject
 {
-    public string Name { get; set; } = "New Color";
+    public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Hex { get; set; } = "#F0DDFB";
+    [ObservableProperty]
+    private string name = "New Color";
+
+    [ObservableProperty]
+    private string hex = "#F0DDFB";
 }
