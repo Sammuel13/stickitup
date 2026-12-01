@@ -6,6 +6,8 @@ public class Note
     public string Text { get; set; } = "";
 
     public NoteColor? Color { get; set; }
+    
+    public string DrawingData { get; set; } = "";
 
     public double X { get; set; } = 300;
     public double Y { get; set; } = 200;

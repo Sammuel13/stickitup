@@ -1,10 +1,13 @@
 
 using System;
+using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Ink;
 using StickItUp.ViewModels;
 
 namespace StickItUp.Views;
@@ -22,6 +25,36 @@ public partial class NoteWindow : Window
         _viewModel = viewModel;
         DataContext = viewModel;
 
+        // Restore saved drawing.
+        if (!string.IsNullOrWhiteSpace(viewModel.DrawingData))
+        {
+            try
+            {
+                byte[] drawingBytes =
+                    Convert.FromBase64String(viewModel.DrawingData);
+
+                using var stream = new MemoryStream(drawingBytes);
+
+                NoteInkCanvas.Strokes = new StrokeCollection(stream);
+            }
+            catch (FormatException)
+            {
+                NoteInkCanvas.Strokes.Clear();
+            }
+            catch (ArgumentException)
+            {
+                NoteInkCanvas.Strokes.Clear();
+            }
+        }
+
+        // Listen for drawing changes.
+        NoteInkCanvas.Strokes.StrokesChanged += InkCanvas_StrokesChanged;
+
+        // Listen for mode changes.
+        _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+
+        UpdateInkCanvasMode();
+
         // Restore saved position and size.
         Width = viewModel.Width;
         Height = viewModel.Height;
@@ -34,8 +67,49 @@ public partial class NoteWindow : Window
         _initializing = false;
     }
 
+    private void UpdateInkCanvasMode()
+    {
+        if (!_viewModel.IsDrawingMode)
+        {
+            NoteInkCanvas.EditingMode = InkCanvasEditingMode.None;
+        }
+        else if (_viewModel.IsEraserMode)
+        {
+            NoteInkCanvas.EditingMode =
+                InkCanvasEditingMode.EraseByStroke;
+        }
+        else
+        {
+            NoteInkCanvas.EditingMode = InkCanvasEditingMode.Ink;
+        }
+    }
+
+    private void ViewModel_PropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NoteViewModel.IsDrawingMode) ||
+            e.PropertyName == nameof(NoteViewModel.IsEraserMode))
+        {
+            UpdateInkCanvasMode();
+        }
+    }
+
+    private void InkCanvas_StrokesChanged(
+        object? sender,
+        StrokeCollectionChangedEventArgs e)
+    {
+        using var stream = new MemoryStream();
+
+        NoteInkCanvas.Strokes.Save(stream);
+
+        _viewModel.DrawingData =
+            Convert.ToBase64String(stream.ToArray());
+    }
+
     private void Header_MouseLeftButtonDown(
-        object sender, MouseButtonEventArgs e)
+        object sender,
+        MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
             FindParentButton(source) != null)

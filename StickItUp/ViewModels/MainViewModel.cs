@@ -103,7 +103,8 @@ public partial class MainViewModel : ObservableObject
                     X = noteData.X,
                     Y = noteData.Y,
                     Width = noteData.Width,
-                    Height = noteData.Height
+                    Height = noteData.Height,
+                    DrawingData = noteData.DrawingData
                 };
 
                 NoteManager.Notes.Add(new NoteViewModel(note));
@@ -157,7 +158,8 @@ public partial class MainViewModel : ObservableObject
                 X = n.X,
                 Y = n.Y,
                 Width = n.Width,
-                Height = n.Height
+                Height = n.Height,
+                DrawingData = n.DrawingData
             }).ToList()
         };
 
@@ -238,5 +240,31 @@ public partial class MainViewModel : ObservableObject
 
         NoteManager.SelectedNote.Color = PaletteManager.SelectedColor;
         SaveData();
+    }
+
+    [RelayCommand]
+    private void ToggleDrawingMode()
+    {
+        if (NoteManager.SelectedNote == null)
+            return;
+
+        var note = NoteManager.SelectedNote;
+
+        note.IsDrawingMode = !note.IsDrawingMode;
+
+        if (!note.IsDrawingMode)
+            note.IsEraserMode = false;
+    }
+
+    [RelayCommand]
+    private void ToggleEraserMode()
+    {
+        if (NoteManager.SelectedNote == null)
+            return;
+
+        var note = NoteManager.SelectedNote;
+
+        note.IsEraserMode = !note.IsEraserMode;
+        note.IsDrawingMode = true;
     }
 }

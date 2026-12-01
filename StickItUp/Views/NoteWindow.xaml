@@ -16,7 +16,6 @@
 
     <Grid>
 
-        <!-- Invisible resize style -->
         <Grid.Resources>
             <Style x:Key="InvisibleResizeThumb"
                    TargetType="{x:Type primitives:Thumb}">
@@ -31,6 +30,17 @@
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
+            </Style>
+
+            <Style x:Key="NoteTextBoxStyle"
+                   TargetType="TextBox">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsDrawingMode}"
+                                 Value="True">
+                        <Setter Property="IsHitTestVisible" Value="False"/>
+                        <Setter Property="Focusable" Value="False"/>
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
         </Grid.Resources>
 
@@ -63,23 +73,30 @@
                             Click="CloseButton_Click"/>
                 </Grid>
 
-                <!-- Editable text -->
-                <TextBox Grid.Row="1"
-                         Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
-                         AcceptsReturn="True"
-                         TextWrapping="Wrap"
-                         VerticalScrollBarVisibility="Auto"
-                         Background="Transparent"
-                         BorderThickness="0"
-                         FontSize="14"
-                         Foreground="#49345B"
-                         Padding="3"/>
+                <!-- Text and drawing area -->
+                <Grid Grid.Row="1">
+
+                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FontSize="14"
+                             Foreground="#49345B"
+                             Padding="3"
+                             Style="{StaticResource NoteTextBoxStyle}"/>
+
+                    <InkCanvas x:Name="NoteInkCanvas"
+                               Background="Transparent"
+                               IsHitTestVisible="{Binding IsDrawingMode}"
+                               EditingMode="None"/>
+                </Grid>
             </Grid>
         </Border>
 
         <!-- Invisible resize areas -->
 
-        <!-- Top -->
         <primitives:Thumb Height="6"
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Top"
@@ -88,7 +105,6 @@
                          Tag="Top"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Bottom -->
         <primitives:Thumb Height="6"
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Bottom"
@@ -97,7 +113,6 @@
                          Tag="Bottom"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Left -->
         <primitives:Thumb Width="6"
                          HorizontalAlignment="Left"
                          VerticalAlignment="Stretch"
@@ -106,7 +121,6 @@
                          Tag="Left"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Right -->
         <primitives:Thumb Width="6"
                          HorizontalAlignment="Right"
                          VerticalAlignment="Stretch"
@@ -115,7 +129,6 @@
                          Tag="Right"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Top-left -->
         <primitives:Thumb Width="12"
                          Height="12"
                          HorizontalAlignment="Left"
@@ -125,7 +138,6 @@
                          Tag="TopLeft"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Top-right -->
         <primitives:Thumb Width="12"
                          Height="12"
                          HorizontalAlignment="Right"
@@ -135,7 +147,6 @@
                          Tag="TopRight"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Bottom-left -->
         <primitives:Thumb Width="12"
                          Height="12"
                          HorizontalAlignment="Left"
@@ -145,7 +156,6 @@
                          Tag="BottomLeft"
                          DragDelta="ResizeThumb_DragDelta"/>
 
-        <!-- Bottom-right -->
         <primitives:Thumb Width="12"
                          Height="12"
                          HorizontalAlignment="Right"

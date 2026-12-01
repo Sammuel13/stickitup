@@ -27,6 +27,15 @@ public partial class NoteViewModel : ObservableObject
     [ObservableProperty]
     private double height;
 
+    [ObservableProperty]
+    private string drawingData = "";
+
+    [ObservableProperty]
+    private bool isDrawingMode;
+
+    [ObservableProperty]
+    private bool isEraserMode;
+
     public string ColorHex => Color?.Hex ?? "#F0DDFB";
 
     public Brush BackgroundBrush =>
@@ -43,6 +52,7 @@ public partial class NoteViewModel : ObservableObject
         Y = note.Y;
         Width = note.Width;
         Height = note.Height;
+        DrawingData = note.DrawingData;
     }
 
     partial void OnColorChanged(NoteColor? oldValue, NoteColor? newValue)

@@ -31,6 +31,8 @@ public class NoteData
     public string Text { get; set; } = "";
 
     public Guid? ColorId { get; set; }
+    
+    public string DrawingData { get; set; } = "";
 
     public double X { get; set; } = 300;
 

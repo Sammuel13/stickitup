@@ -262,6 +262,15 @@
                             Height="34"
                             Margin="0,10,0,0"
                             Command="{Binding ApplySelectedColorToNoteCommand}"/>
+                    
+                    <Button Content="Toggle Drawing Mode"
+                            Command="{Binding ToggleDrawingModeCommand}"
+                            Padding="10,5"/>
+
+                    <Button Content="Toggle Eraser"
+                            Command="{Binding ToggleEraserModeCommand}"
+                            Margin="0,8,0,0"
+                            Padding="10,5"/>
                 </StackPanel>
             </Grid>
         </Border>
