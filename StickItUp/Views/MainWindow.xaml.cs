@@ -1,13 +1,14 @@
 ﻿using System.Windows;
-using StickItUp;
+using StickItUp.ViewModels;
 
-namespace StickItUp;
+namespace StickItUp.Views;
 
 public partial class MainWindow : Window
 {
     public MainWindow()
     {
         InitializeComponent();
+        DataContext = new MainViewModel();
     }
 
     private void CreateNote_Click(object sender, RoutedEventArgs e)

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 
-namespace StickItUp;
+namespace StickItUp.Views;
 
 public partial class NoteWindow : Window
 {
