@@ -64,10 +64,15 @@
         <Style x:Key="TextModeButton" TargetType="Button"
                BasedOn="{StaticResource ModeButton}">
             <Style.Triggers>
-                <DataTrigger Binding="{Binding NoteManager.SelectedNote.IsDrawingMode}"
-                             Value="False">
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsDrawingMode}"
+                                   Value="False"/>
+                        <Condition Binding="{Binding NoteManager.SelectedNote.IsImageMode}"
+                                   Value="False"/>
+                    </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="#DCC2F5"/>
-                </DataTrigger>
+                </MultiDataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -98,6 +103,16 @@
                     </MultiDataTrigger.Conditions>
                     <Setter Property="Background" Value="#DCC2F5"/>
                 </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ImageModeButton" TargetType="Button"
+               BasedOn="{StaticResource ModeButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NoteManager.SelectedNote.IsImageMode}"
+                             Value="True">
+                    <Setter Property="Background" Value="#DCC2F5"/>
+                </DataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -132,7 +147,6 @@
                                     <ColumnDefinition Width="30"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Selected color name -->
                                 <TextBlock Grid.Column="0"
                                            Text="{Binding SelectedItem.Name,
                                                RelativeSource={RelativeSource TemplatedParent}}"
@@ -373,6 +387,10 @@
                             <Button Content="消しゴム"
                                     Style="{StaticResource EraserModeButton}"
                                     Command="{Binding SelectEraserModeCommand}"/>
+
+                            <Button Content="画像編集"
+                                    Style="{StaticResource ImageModeButton}"
+                                    Command="{Binding SelectImageModeCommand}"/>
 
                             <Separator Margin="0,14,0,10"
                                        Background="#DDD4E6"/>

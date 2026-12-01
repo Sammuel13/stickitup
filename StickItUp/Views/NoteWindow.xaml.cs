@@ -18,6 +18,13 @@ public partial class NoteWindow : Window
 
     private readonly NoteViewModel _viewModel;
 
+    private NoteImageViewModel? _draggingImage;
+    private FrameworkElement? _draggingImageElement;
+
+    private Point _imageDragStartPoint;
+    private double _imageStartX;
+    private double _imageStartY;
+
     public NoteWindow(NoteViewModel viewModel)
     {
         InitializeComponent();
@@ -47,7 +54,6 @@ public partial class NoteWindow : Window
             }
         }
 
-        // Detect both added and removed strokes.
         NoteInkCanvas.Strokes.StrokesChanged += InkCanvas_StrokesChanged;
 
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
@@ -66,9 +72,10 @@ public partial class NoteWindow : Window
         _initializing = false;
     }
 
+    // Drawing mode
     private void UpdateInkCanvasMode()
     {
-        if (!_viewModel.IsDrawingMode)
+        if (!_viewModel.IsDrawingMode || _viewModel.IsImageMode)
         {
             NoteInkCanvas.EditingMode = InkCanvasEditingMode.None;
         }
@@ -88,13 +95,19 @@ public partial class NoteWindow : Window
         PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(NoteViewModel.IsDrawingMode) ||
-            e.PropertyName == nameof(NoteViewModel.IsEraserMode))
+            e.PropertyName == nameof(NoteViewModel.IsEraserMode) ||
+            e.PropertyName == nameof(NoteViewModel.IsImageMode))
         {
             UpdateInkCanvasMode();
+
+            if (!_viewModel.IsImageMode)
+            {
+                CancelImageDrag();
+            }
         }
     }
 
-    // Detect additions and removals.
+    // Drawing persistence
     private void InkCanvas_StrokesChanged(
         object? sender,
         StrokeCollectionChangedEventArgs e)
@@ -114,11 +127,174 @@ public partial class NoteWindow : Window
 
     private void NoteWindow_Closing(
         object? sender,
-        System.ComponentModel.CancelEventArgs e)
+        CancelEventArgs e)
     {
         SaveDrawing();
     }
 
+    // Select and start moving an image
+    private void Image_PreviewMouseLeftButtonDown(
+        object sender,
+        MouseButtonEventArgs e)
+    {
+        if (!_viewModel.IsImageMode)
+            return;
+
+        if (sender is not FrameworkElement element ||
+            element.DataContext is not NoteImageViewModel image)
+            return;
+
+        DependencyObject? source =
+            e.OriginalSource as DependencyObject;
+
+        // Do not intercept clicks on the delete button or resize handle.
+        if (FindParentButton(source) != null ||
+            FindParentThumb(source) != null)
+        {
+            return;
+        }
+
+        _viewModel.SelectImage(image);
+
+        _draggingImage = image;
+        _draggingImageElement = element;
+
+        _imageDragStartPoint = e.GetPosition(NoteInkCanvas);
+        _imageStartX = image.X;
+        _imageStartY = image.Y;
+
+        element.CaptureMouse();
+
+        e.Handled = true;
+    }
+
+    private void Image_PreviewMouseMove(
+        object sender,
+        MouseEventArgs e)
+    {
+        if (!_viewModel.IsImageMode ||
+            _draggingImage == null ||
+            e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        Point currentPoint = e.GetPosition(NoteInkCanvas);
+
+        double deltaX = currentPoint.X - _imageDragStartPoint.X;
+        double deltaY = currentPoint.Y - _imageDragStartPoint.Y;
+
+        _draggingImage.X = _imageStartX + deltaX;
+        _draggingImage.Y = _imageStartY + deltaY;
+
+        e.Handled = true;
+    }
+
+    private void Image_PreviewMouseLeftButtonUp(
+        object sender,
+        MouseButtonEventArgs e)
+    {
+        DependencyObject? source =
+            e.OriginalSource as DependencyObject;
+
+        // Let the delete button and resize handle receive their own events.
+        if (FindParentButton(source) != null ||
+            FindParentThumb(source) != null)
+        {
+            return;
+        }
+
+        if (_draggingImage == null)
+            return;
+
+        FinishImageDrag();
+
+        e.Handled = true;
+    }
+
+    private void FinishImageDrag()
+    {
+        if (_draggingImageElement != null &&
+            _draggingImageElement.IsMouseCaptured)
+        {
+            _draggingImageElement.ReleaseMouseCapture();
+        }
+
+        _draggingImage = null;
+        _draggingImageElement = null;
+    }
+
+    private void CancelImageDrag()
+    {
+        FinishImageDrag();
+    }
+
+    // Resize image
+    private void ImageResizeThumb_DragDelta(
+        object sender,
+        DragDeltaEventArgs e)
+    {
+        if (!_viewModel.IsImageMode)
+            return;
+
+        if (sender is not Thumb thumb ||
+            thumb.DataContext is not NoteImageViewModel image)
+            return;
+
+        _viewModel.SelectImage(image);
+
+        image.Width = Math.Max(40, image.Width + e.HorizontalChange);
+        image.Height = Math.Max(40, image.Height + e.VerticalChange);
+    }
+
+    // Delete image
+    private void DeleteImageButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (!_viewModel.IsImageMode)
+            return;
+
+        if (sender is not Button button ||
+            button.DataContext is not NoteImageViewModel image)
+            return;
+
+        CancelImageDrag();
+
+        _viewModel.Images.Remove(image);
+        _viewModel.DeselectImages();
+
+        e.Handled = true;
+    }
+
+    // Helpers
+    private static Button? FindParentButton(DependencyObject? element)
+    {
+        while (element != null)
+        {
+            if (element is Button button)
+                return button;
+
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
+    }
+
+    private static Thumb? FindParentThumb(DependencyObject? element)
+    {
+        while (element != null)
+        {
+            if (element is Thumb thumb)
+                return thumb;
+
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
+    }
+
+    // Note window movement
     private void Header_MouseLeftButtonDown(
         object sender,
         MouseButtonEventArgs e)
@@ -142,27 +318,17 @@ public partial class NoteWindow : Window
         }
     }
 
-    private static Button? FindParentButton(DependencyObject element)
-    {
-        while (element != null)
-        {
-            if (element is Button button)
-                return button;
-
-            element = VisualTreeHelper.GetParent(element);
-        }
-
-        return null;
-    }
-
     private void CloseButton_Click(
-        object sender, RoutedEventArgs e)
+        object sender,
+        RoutedEventArgs e)
     {
         Close();
     }
 
+    // Note window resizing
     private void ResizeThumb_DragDelta(
-        object sender, DragDeltaEventArgs e)
+        object sender,
+        DragDeltaEventArgs e)
     {
         if (sender is not Thumb thumb)
             return;
@@ -199,7 +365,8 @@ public partial class NoteWindow : Window
     }
 
     private void NoteWindow_SizeChanged(
-        object? sender, SizeChangedEventArgs e)
+        object? sender,
+        SizeChangedEventArgs e)
     {
         if (_initializing)
             return;
@@ -209,7 +376,8 @@ public partial class NoteWindow : Window
     }
 
     private void NoteWindow_LocationChanged(
-        object? sender, EventArgs e)
+        object? sender,
+        EventArgs e)
     {
         if (_initializing)
             return;

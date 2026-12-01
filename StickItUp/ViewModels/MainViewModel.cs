@@ -291,8 +291,12 @@ public partial class MainViewModel : ObservableObject
         if (NoteManager.SelectedNote == null)
             return;
 
-        NoteManager.SelectedNote.IsDrawingMode = false;
-        NoteManager.SelectedNote.IsEraserMode = false;
+        var note = NoteManager.SelectedNote;
+
+        note.IsDrawingMode = false;
+        note.IsEraserMode = false;
+        note.IsImageMode = false;
+        note.DeselectImages();
     }
 
     [RelayCommand]
@@ -301,8 +305,12 @@ public partial class MainViewModel : ObservableObject
         if (NoteManager.SelectedNote == null)
             return;
 
-        NoteManager.SelectedNote.IsEraserMode = false;
-        NoteManager.SelectedNote.IsDrawingMode = true;
+        var note = NoteManager.SelectedNote;
+
+        note.IsDrawingMode = true;
+        note.IsEraserMode = false;
+        note.IsImageMode = false;
+        note.DeselectImages();
     }
 
     [RelayCommand]
@@ -311,7 +319,25 @@ public partial class MainViewModel : ObservableObject
         if (NoteManager.SelectedNote == null)
             return;
 
-        NoteManager.SelectedNote.IsDrawingMode = true;
-        NoteManager.SelectedNote.IsEraserMode = true;
+        var note = NoteManager.SelectedNote;
+
+        note.IsDrawingMode = true;
+        note.IsEraserMode = true;
+        note.IsImageMode = false;
+        note.DeselectImages();
+    }
+
+    [RelayCommand]
+    private void SelectImageMode()
+    {
+        if (NoteManager.SelectedNote == null)
+            return;
+
+        var note = NoteManager.SelectedNote;
+
+        note.IsDrawingMode = false;
+        note.IsEraserMode = false;
+        note.IsImageMode = true;
+        note.DeselectImages();
     }
 }

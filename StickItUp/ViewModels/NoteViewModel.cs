@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
@@ -40,6 +41,9 @@ public partial class NoteViewModel : ObservableObject
     [ObservableProperty]
     private bool isEraserMode;
 
+    [ObservableProperty]
+    private bool isImageMode;
+
     public ObservableCollection<NoteImageViewModel> Images { get; } = new();
 
     public string ColorHex => Color?.Hex ?? "#F0DDFB";
@@ -63,6 +67,22 @@ public partial class NoteViewModel : ObservableObject
         foreach (var image in note.Images)
         {
             Images.Add(new NoteImageViewModel(image));
+        }
+    }
+
+    public void SelectImage(NoteImageViewModel selectedImage)
+    {
+        foreach (var image in Images)
+        {
+            image.IsSelected = image == selectedImage;
+        }
+    }
+
+    public void DeselectImages()
+    {
+        foreach (var image in Images)
+        {
+            image.IsSelected = false;
         }
     }
 
@@ -110,6 +130,9 @@ public partial class NoteImageViewModel : ObservableObject
 
     [ObservableProperty]
     private double height = 100;
+
+    [ObservableProperty]
+    private bool isSelected;
 
     public ImageSource? ImageSource
     {
