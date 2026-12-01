@@ -25,15 +25,7 @@ public partial class PaletteManager : ObservableObject
     {
         var defaultPalette = new ColorPalette
         {
-            Name = "Pastel",
-            Colors =
-            {
-                new NoteColor { Name = "Lavender", Hex = "#F0DDFB" },
-                new NoteColor { Name = "Pink", Hex = "#F8D7DA" },
-                new NoteColor { Name = "Blue", Hex = "#D6EAF8" },
-                new NoteColor { Name = "Green", Hex = "#D5F5E3" },
-                new NoteColor { Name = "Yellow", Hex = "#FCF3CF" }
-            }
+            Name = "My Palette"
         };
 
         Palettes.Add(defaultPalette);
@@ -52,9 +44,12 @@ public partial class PaletteManager : ObservableObject
     partial void OnSelectedColorValueChanged(Color value)
     {
         if (SelectedColor != null)
-        {
             SelectedColor.Hex = value.ToString();
-        }
+    }
+
+    partial void OnSelectedPaletteChanged(ColorPalette? value)
+    {
+        SelectedColor = value?.Colors.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -76,11 +71,8 @@ public partial class PaletteManager : ObservableObject
             return;
 
         Palettes.Remove(SelectedPalette);
-        SelectedPalette = Palettes.Count > 0
-            ? Palettes[0]
-            : null;
 
-        SelectedColor = SelectedPalette?.Colors.FirstOrDefault();
+        SelectedPalette = Palettes.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -107,10 +99,5 @@ public partial class PaletteManager : ObservableObject
 
         SelectedPalette.Colors.Remove(SelectedColor);
         SelectedColor = SelectedPalette.Colors.FirstOrDefault();
-    }
-
-    partial void OnSelectedPaletteChanged(ColorPalette? value)
-    {
-        SelectedColor = value?.Colors.FirstOrDefault();
     }
 }
