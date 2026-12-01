@@ -14,6 +14,10 @@
 /dataSources/
 /dataSources.local.xml
 
+# .NET build output
+**/bin/
+**/obj/
+
 ### https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
 ## Ignore Visual Studio temporary files, build results, and
